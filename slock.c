@@ -385,7 +385,7 @@ main(int argc, char **argv) {
 	CARD16 standby, suspend, off;
 	ARGBEGIN {
 	case 'v':
-		fprintf(stderr, "slock-"VERSION"\n");
+		puts("slock-"VERSION);
 		return 0;
 	default:
 		usage();
