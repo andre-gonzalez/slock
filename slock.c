@@ -245,6 +245,11 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 				XSendEvent(dpy, DefaultRootWindow(dpy), True, KeyPressMask, &ev);
 				break;
 			default:
+				if (buf[0] == '\025') { /* ctrl-u clears input */
+					explicit_bzero(&passwd, sizeof(passwd));
+					len = 0;
+					break;
+				}
 				if (controlkeyclear && iscntrl((int)buf[0]))
 					continue;
 				if (num && (len + num < sizeof(passwd)))
