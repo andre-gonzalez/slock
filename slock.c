@@ -21,7 +21,6 @@
 #include <X11/extensions/dpms.h>
 #include <security/pam_appl.h>
 
-#include "arg.h"
 #include "util.h"
 
 char *argv0;
@@ -375,7 +374,7 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
 static void
 usage(void)
 {
-	die("usage: slock [-v] [cmd [arg ...]]\n");
+	die("usage: slock [-v]\n");
 }
 
 int
@@ -388,13 +387,13 @@ main(int argc, char **argv) {
 	Display *dpy;
 	int s, nlocks, nscreens;
 	CARD16 standby, suspend, off;
-	ARGBEGIN {
-	case 'v':
+
+	if (argc > 1 && !strcmp(argv[1], "-v")) {
 		puts("slock-"VERSION);
 		return 0;
-	default:
+	} else if (argc > 1) {
 		usage();
-	} ARGEND
+	}
 
 	/*
 	 * Drop privileges to the user who runs slock, not to nobody.
@@ -458,20 +457,6 @@ main(int argc, char **argv) {
 		die("slock: DPMSSetTimeouts failed\n");
 
 	XSync(dpy, 0);
-
-	/* run post-lock command */
-	if (argc > 0) {
-		switch (fork()) {
-		case -1:
-			die("slock: fork failed: %s\n", strerror(errno));
-		case 0:
-			if (close(ConnectionNumber(dpy)) < 0)
-				die("slock: close: %s\n", strerror(errno));
-			execvp(argv[0], argv);
-			fprintf(stderr, "slock: execvp %s: %s\n", argv[0], strerror(errno));
-			_exit(1);
-		}
-	}
 
 	/* everything is now blank. Wait for the correct password */
 	readpw(dpy, &rr, locks, nscreens, username);
