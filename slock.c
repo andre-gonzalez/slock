@@ -250,7 +250,7 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 					len = 0;
 					break;
 				}
-				if (controlkeyclear && iscntrl((int)buf[0]))
+				if (controlkeyclear && iscntrl((unsigned char)buf[0]))
 					continue;
 				if (num && (len + num < sizeof(passwd)))
 				{
